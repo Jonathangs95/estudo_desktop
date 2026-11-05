@@ -33,6 +33,15 @@ if (/\b[A-Z]:\\/i.test(dataText)) {
 }
 
 const data = JSON.parse(dataText);
+const operationalSample = data.aaStores?.find((store) => store.pdv === "4CB1");
+if (!operationalSample ||
+    operationalSample.pa !== 4 ||
+    operationalSample.hc !== 6 ||
+    operationalSample.fluxo_jun !== 197 ||
+    operationalSample.fluxo_out !== 249 ||
+    operationalSample.fluxo_media !== 209.4) {
+  throw new Error("Dados de fluxo Jun-Out, PA e HC nao foram incorporados ao payload.");
+}
 
 const expected = {
   desktop_cidades: 173,
