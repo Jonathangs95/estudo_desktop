@@ -415,6 +415,26 @@ def main(config_path=None, source_dir=None) -> None:
         if column not in aa.columns:
             aa[column] = None
     stores = aa[store_columns].copy().merge(senha_store, on="pdv", how="left").merge(fluxo_store, on="pdv", how="left")
+    fluxo_mensal_file = DATA_DIR / "fluxo_pa_hc_jun_out.csv"
+    if fluxo_mensal_file.exists():
+        fluxo_mensal = pd.read_csv(fluxo_mensal_file)
+        fluxo_mensal.columns = [normalize_header(column) for column in fluxo_mensal.columns]
+        fluxo_mensal = fluxo_mensal.rename(columns={
+            "PDV": "pdv", "PA": "pa", "HC": "hc",
+            "FLUXO_JUN": "fluxo_jun", "FLUXO_JUL": "fluxo_jul", "FLUXO_AGO": "fluxo_ago",
+            "FLUXO_SET": "fluxo_set", "FLUXO_OUT": "fluxo_out", "MEDIA_FLUXO": "fluxo_media",
+        })
+        fluxo_mensal["pdv"] = fluxo_mensal["pdv"].map(category)
+        for column in ["pa", "hc", "fluxo_jun", "fluxo_jul", "fluxo_ago", "fluxo_set", "fluxo_out", "fluxo_media"]:
+            fluxo_mensal[column] = pd.to_numeric(fluxo_mensal[column], errors="coerce")
+        stores = stores.merge(
+            fluxo_mensal[["pdv", "pa", "hc", "fluxo_jun", "fluxo_jul", "fluxo_ago", "fluxo_set", "fluxo_out", "fluxo_media"]],
+            on="pdv",
+            how="left",
+        )
+    else:
+        for column in ["pa", "hc", "fluxo_jun", "fluxo_jul", "fluxo_ago", "fluxo_set", "fluxo_out", "fluxo_media"]:
+            stores[column] = np.nan
     stores["share_claro"] = stores["share_claro_bl"]
     fluxo_q75 = stores["fluxo_atendimentos"].quantile(0.75)
     suspeita_q75 = stores.loc[stores["senhas_atendidas"] >= 100, "taxa_suspeita"].quantile(0.75)
