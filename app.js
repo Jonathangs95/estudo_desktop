@@ -925,13 +925,14 @@ function ClusterList({clusters}){
 function StoreImpactTable({stores, limit=20}){
   const rows=stores.filter(s=>(Number(s.demanda_externa_teorica)||0)>0).sort((a,b)=>b.demanda_externa_teorica-a.demanda_externa_teorica).slice(0,limit);
   return h("div",{className:"table-wrap store-impact-wrap"},h("table",{className:"data-table"},
-    h("thead",null,h("tr",null,h("th",null,"PDV / grupo"),h("th",null,"Cidade"),h("th",null,"Demanda externa teórica"),h("th",null,"Cidades de origem"),h("th",null,"Estrutura"),h("th",null,"Operação agosto"))),
+    h("thead",null,h("tr",null,h("th",null,"PDV / grupo"),h("th",null,"Cidade"),h("th",null,"Demanda externa teórica"),h("th",null,"Cidades de origem"),h("th",null,"Estrutura"),h("th",null,"Indicadores 2026"),h("th",null,"Operação agosto"))),
     h("tbody",null,...rows.map(s=>h("tr",{key:s.pdv},
       h("td",null,h("b",null,s.pdv),h("span",{className:"muted"},s.grupo)),
       h("td",null,h("b",null,s.cidade),h("span",{className:"muted"},s.territorio)),
       h("td",null,h("b",null,fmt(s.demanda_externa_teorica,1)),h("span",{className:"muted"},"Divisão igual entre lojas da cidade")),
       h("td",null,h("b",null,fmt(s.cidades_origem_qtd)),h("span",{className:"muted"},s.cidades_origem)),
       h("td",null,h("b",null,`${s.localidade} | ${fmt(s.m2,1)} m²`),h("span",{className:"muted"},`${s.conceito} | ${s.media_produtividade}`)),
+      h("td",null,h(CurrentStoreIndicators,{store:s})),
       h("td",null,h("b",null,`${fmt(s.fluxo_atendimentos)} fluxo`),h("span",{className:"muted"},`${fmt(s.senhas_atendidas)} senhas atendidas | ${pct(s.taxa_suspeita)} < 1 min`))
     )))
   ));
@@ -1400,12 +1401,20 @@ function DetailDrawer({selected, onClose, data}){
   );
 }
 
+function CurrentStoreIndicators({store:s}){
+  return h(Fragment,null,
+    h("span",{className:"muted"}, "PA "+fmt(s.pa)+" | HC "+fmt(s.hc)+" | Space Hunters "+fmt(s.nota_space_hunters,2)),
+    h("span",{className:"muted"}, "Senhas médias 2026 "+fmt(s.senhas_media_2026,1)+" | Fluxo médio 2026 "+fmt(s.fluxo_medio_2026,1))
+  );
+}
+
 function StoreCards({stores}){
   if(!stores.length) return h("div", {className:"empty-note"}, "Nenhuma loja AA vinculada.");
   return h("div", {className:"store-list"}, ...stores.map(s=>h("div", {className:"store-card", key:s.pdv},
     h("div", {className:"store-card-head"}, h("b", null, s.pdv), h(CoverageChip,{value:s.localidade})),
     h("span", null, `${s.grupo} | ${s.conceito} | ${fmt(s.m2,1)} m² | ${s.media_produtividade}`),
-    h("span", null, `Senhas atendidas ${fmt(s.senhas_atendidas)} | < 1 min ${fmt(s.senhas_suspeitas)} (${pct(s.taxa_suspeita)}) | Fluxo ${fmt(s.fluxo_atendimentos)}`),
+    h(CurrentStoreIndicators,{store:s}),
+    h("span", null, `Agosto/2026: senhas atendidas ${fmt(s.senhas_atendidas)} | < 1 min ${fmt(s.senhas_suspeitas)} (${pct(s.taxa_suspeita)}) | Fluxo ${fmt(s.fluxo_atendimentos)}`),
     h("span", {className:"store-demand"}, `Demanda externa teórica ${fmt(s.demanda_externa_teorica,1)} | ${fmt(s.cidades_origem_qtd)} origem(ns): ${s.cidades_origem || "nenhuma"}`)
   )));
 }

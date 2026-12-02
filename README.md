@@ -52,3 +52,7 @@ As fontes originais nao sao alteradas. Copias de trabalho ficam em `source_worki
 Leia [`docs/PUBLICACAO_GIT_VERCEL.md`](docs/PUBLICACAO_GIT_VERCEL.md).
 
 O build monta o JSON final usado pelo painel e o entrega ao navegador. Para dados corporativos, mantenha o repositorio privado e proteja o acesso ao projeto Vercel.
+
+## Indicadores operacionais — novembro/2026
+
+`data/indicadores_pdv_202611.csv`: carga da base V4 com nota Space Hunters municipal (IBGE), PA, HC, média de senhas e fluxo médio de 2026. Células vazias são indisponíveis; zero informado é preservado. O build aplica a carga por PDV, preservando os volumes históricos de agosto e Jun-Out. A carga contém 182 PDVs, 181 em comum com o cadastro histórico de 183. `3YCJ` está somente na carga V4; `HFQJ` e `XPTO1547` permanecem no cadastro histórico sem indicadores atuais. Não houve alteração da capilaridade histórica nem substituição presumida de códigos. A carga integral e as divergências constam no JSON gerado.

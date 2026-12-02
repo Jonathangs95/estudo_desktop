@@ -39,8 +39,23 @@ if (!operationalSample ||
     operationalSample.hc !== 6 ||
     operationalSample.fluxo_jun !== 197 ||
     operationalSample.fluxo_out !== 249 ||
-    operationalSample.fluxo_media !== 209.4) {
+    operationalSample.fluxo_media_jun_out !== 209.4 ||
+    operationalSample.fluxo_media !== 211 ||
+    operationalSample.fluxo_medio_2026 !== 211 ||
+    operationalSample.senhas_media_2026 !== 46 ||
+    Math.abs(operationalSample.nota_space_hunters - 8.520190558763492) > 1e-9) {
   throw new Error("Dados de fluxo Jun-Out, PA e HC nao foram incorporados ao payload.");
+}
+
+const latest = data.storeIndicators2026 || [];
+if (latest.length !== 182 || new Set(latest.map(row => row.pdv)).size !== 182 ||
+    data.storeIndicatorsCoverage?.correspondentes !== 181 ||
+    latest.filter(row => row.fluxo_medio_2026 == null).length !== 31 ||
+    latest.filter(row => row.senhas_media_2026 == null).length !== 2 ||
+    latest.filter(row => row.pa == null).length !== 1 ||
+    latest.filter(row => row.hc == null).length !== 1 ||
+    latest.some(row => row.nota_space_hunters == null)) {
+  throw new Error("Carga de indicadores Nov/2026 divergente.");
 }
 
 const expected = {

@@ -7,6 +7,7 @@ const DIST = path.join(ROOT, "dist");
 const DATA_FILE = "desktop-impact-data.json";
 const PAYLOAD_MANIFEST = path.join(ROOT, "data", "payload", "manifest.json");
 const OPERATIONAL_STORE_FILE = path.join(ROOT, "data", "fluxo_pa_hc_jun_out.csv");
+const CURRENT_STORE_FILE = path.join(ROOT, "data", "indicadores_pdv_202611.csv");
 
 async function copy(relativePath) {
   await fs.cp(path.join(ROOT, relativePath), path.join(DIST, relativePath), {
@@ -54,6 +55,45 @@ async function enrichStoreOperations(data) {
   }
 }
 
+// Nov/2026: fonte atual, separada dos volumes historicos de agosto e Jun-Out.
+async function enrichCurrentStoreOperations(data) {
+  const rows = parseSimpleCsv(await fs.readFile(CURRENT_STORE_FILE, "utf8"));
+  const numeric = value => value == null || value.trim() === "" ? null : Number(value);
+  const indicators = rows.map(row => ({
+    pdv: row.pdv.trim().toUpperCase(),
+    ibge: numeric(row.ibge),
+    nota_space_hunters: numeric(row.nota_space_hunters),
+    pa: numeric(row.pa),
+    hc: numeric(row.hc),
+    senhas_media_2026: numeric(row.senhas_media_2026),
+    fluxo_medio_2026: numeric(row.fluxo_medio_2026),
+    referencia_indicadores: row.referencia
+  }));
+  const byPdv = new Map(indicators.map(row => [row.pdv, row]));
+  if (byPdv.size !== indicators.length) throw new Error("PDV duplicado na carga atual");
+  const matched = new Set();
+  for (const store of data.aaStores || []) {
+    store.pa_jun_out = store.pa ?? null;
+    store.hc_jun_out = store.hc ?? null;
+    store.fluxo_media_jun_out = store.fluxo_media ?? null;
+    const row = byPdv.get(String(store.pdv || "").trim().toUpperCase());
+    if (row && Number(store.ibge) !== row.ibge) throw new Error("IBGE divergente no PDV " + store.pdv);
+    if (row) matched.add(row.pdv);
+    for (const key of ["nota_space_hunters", "pa", "hc", "senhas_media_2026", "fluxo_medio_2026", "referencia_indicadores"]) {
+      store[key] = row?.[key] ?? null;
+    }
+    store.fluxo_media = store.fluxo_medio_2026;
+  }
+  data.storeIndicators2026 = indicators;
+  data.storeIndicatorsCoverage = {
+    referencia: "202611",
+    registros: indicators.length,
+    correspondentes: matched.size,
+    somente_carga_atual: indicators.filter(row => !matched.has(row.pdv)).map(row => row.pdv),
+    somente_cadastro: (data.aaStores || []).filter(store => !byPdv.has(String(store.pdv || "").trim().toUpperCase())).map(store => store.pdv)
+  };
+}
+
 async function loadSourceData() {
   const manifest = JSON.parse(await fs.readFile(PAYLOAD_MANIFEST, "utf8"));
   const parts = await Promise.all(
@@ -73,6 +113,7 @@ for (const item of ["index.html", "app.js", "styles.css", "vendor"]) {
 
 const sourceData = await loadSourceData();
 await enrichStoreOperations(sourceData);
+await enrichCurrentStoreOperations(sourceData);
 
 if (sourceData.summary?.source_files) {
   sourceData.summary.source_files = Object.fromEntries(
