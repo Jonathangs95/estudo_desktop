@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { applyMarketUpdate } from "./market_update.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -114,6 +115,7 @@ for (const item of ["index.html", "app.js", "styles.css", "vendor"]) {
 const sourceData = await loadSourceData();
 await enrichStoreOperations(sourceData);
 await enrichCurrentStoreOperations(sourceData);
+applyMarketUpdate(sourceData, await fs.readFile(path.join(ROOT, "data", "mercado_operadoras_202611.csv"), "utf8"));
 
 if (sourceData.summary?.source_files) {
   sourceData.summary.source_files = Object.fromEntries(

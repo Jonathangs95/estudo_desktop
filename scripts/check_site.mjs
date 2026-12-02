@@ -58,6 +58,12 @@ if (latest.length !== 182 || new Set(latest.map(row => row.pdv)).size !== 182 ||
   throw new Error("Carga de indicadores Nov/2026 divergente.");
 }
 
+const marketSample = data.generalCities.find(c => c.ibge === 3509502);
+if (!marketSample || marketSample.base_claro_bl !== 190036 || marketSample.base_vivo_bl !== 178827 ||
+    marketSample.base_desktop_bl !== 79944 || marketSample.share_desktop_bl !== 0.1603 ||
+    data.summary.desktop_base_total !== 1029724 || data.marketSummary.total.base_claro_bl !== 1596569 ||
+    data.marketSummary.total.base_vivo_bl !== 1535795 || data.marketSummary.total.base_claro_pos !== 4281652 ||
+    data.marketSummary.total.base_vivo_pos !== 4874894) throw new Error("Carga de mercado Nov/2026 divergente.");
 const expected = {
   desktop_cidades: 173,
   desktop_lojas: 88,

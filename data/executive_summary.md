@@ -1,11 +1,7 @@
-# Estudo Desktop x Canal AA
+# Estudo Desktop x Canal AA — mercado nov/2026
 
-- Lojas AA: 183 em 124 cidades.
-- Cidades Desktop: 173; com AA: 72; sem AA: 101.
-- Base Desktop total: 1,032,959. Sem AA: 160,220.
-- Share Desktop ponderado pela base: 28.3%.
-
-## Pendencias de dados
-- Share Desktop nulo: 0 linha(s).
-- Base Desktop zerada: 0 linha(s).
-- Lojas XPTO: 3 linha(s).
+- Cidades Desktop: 173. Base Desktop BL: 1029724.
+- Base Claro BL: 1596569; Vivo BL: 1535795.
+- Base Claro Pós: 4281652; Vivo Pós: 4874894.
+- Share Desktop BL ponderado: 17.38%.
+- Cadastro de lojas e cobertura mantido da versão anterior: 72 municípios com AA e 101 sem AA. Totais de base por recorte refletem esse cadastro histórico.

@@ -384,6 +384,8 @@ function buildAaCities(stores, data){
       grupos_mix:valueMix(members,"grupo"),
       m2_medio:validM2.length ? validM2.reduce((sum,x)=>sum+x,0)/validM2.length : null,
       base_claro:aaMaster.base_claro,
+      base_claro_bl:general.base_claro_bl, base_vivo_bl:general.base_vivo_bl,
+      base_claro_pos:general.base_claro_pos, base_vivo_pos:general.base_vivo_pos,
       share_claro:aaMaster.share_claro,
       base_desktop:desktop ? desktop.base_desktop : null,
       share_desktop:desktop ? desktop.share_desktop : null,
@@ -426,6 +428,15 @@ function PanoramaKpis({cities}){
   );
 }
 
+function marketWeighted(rows, valueField){
+  const fields={share_claro_bl:"base_claro_bl",share_vivo_bl:"base_vivo_bl",share_desktop:"base_desktop_bl",share_desktop_bl:"base_desktop_bl",share_claro_pos:"base_claro_pos",share_vivo_pos:"base_vivo_pos"};
+  const base=fields[valueField],market=valueField.endsWith("_pos")?"mercado_pos_estimado":"mercado_bl_estimado";
+  if(!base) return null;
+  let n=0,d=0;
+  rows.forEach(r=>{if(r[base]!=null&&r[market]>0){n+=Number(r[base]);d+=Number(r[market]);}});
+  return d?n/d:null;
+}
+
 function weighted(rows, valueField, weightField="populacao"){
   let value=0, weight=0;
   rows.forEach(row=>{
@@ -451,7 +462,7 @@ function CoverageMatrix({cities}){
         h("div",null,h("b",null,label),h("strong",null,fmt(rows.length))),
         h("span",null,`${fmt(rows.reduce((s,x)=>s+(Number(x.populacao)||0),0))} habitantes`),
         h("span",null,`${fmt(rows.reduce((s,x)=>s+(Number(x.base_desktop)||0),0))} base Desktop`),
-        h("small",null,`Share Desktop ${pct(weighted(rows,"share_desktop","base_desktop"))}`)
+        h("small",null,`Share Desktop ${pct(marketWeighted(rows,"share_desktop"))}`)
       );
     }))
   );
@@ -466,10 +477,10 @@ function ShareBar({label,value,color}){
 
 function CompetitiveShares({cities}){
   return h("section",{className:"card context-card"},
-    h("div",{className:"card-head"},h("div",null,h("h3",null,"Participação de mercado"),h("p",null,"BL e pós ponderados pela população das cidades filtradas."))),
+    h("div",{className:"card-head"},h("div",null,h("h3",null,"Participação de mercado"),h("p",null,"BL e pós ponderados pelo mercado municipal estimado (V4 nov/2026)."))),
     h("div",{className:"share-groups"},
-      h("div",null,h("h4",null,"Banda larga"),h(ShareBar,{label:"Claro",value:weighted(cities,"share_claro_bl"),color:CLARO}),h(ShareBar,{label:"Vivo",value:weighted(cities,"share_vivo_bl"),color:VIVO}),h(ShareBar,{label:"Desktop",value:weighted(cities,"share_desktop"),color:ORANGE})),
-      h("div",null,h("h4",null,"Pós-pago"),h(ShareBar,{label:"Claro",value:weighted(cities,"share_claro_pos"),color:CLARO}),h(ShareBar,{label:"Vivo",value:weighted(cities,"share_vivo_pos"),color:VIVO}))
+      h("div",null,h("h4",null,"Banda larga"),h(ShareBar,{label:"Claro",value:marketWeighted(cities,"share_claro_bl"),color:CLARO}),h(ShareBar,{label:"Vivo",value:marketWeighted(cities,"share_vivo_bl"),color:VIVO}),h(ShareBar,{label:"Desktop",value:marketWeighted(cities,"share_desktop"),color:ORANGE})),
+      h("div",null,h("h4",null,"Pós-pago"),h(ShareBar,{label:"Claro",value:marketWeighted(cities,"share_claro_pos"),color:CLARO}),h(ShareBar,{label:"Vivo",value:marketWeighted(cities,"share_vivo_pos"),color:VIVO}))
     )
   );
 }
@@ -1160,9 +1171,9 @@ class CityTable extends React.Component {
             ),
             h("td", null, h("b", null, row.receptor_conceitos), h("span", {className:"muted"}, row.receptor_produtividade_mix), h("span", {className:"muted"}, `Grupos: ${row.receptor_grupos_mix}`)),
             h("td", null,
-              h("b", null, `Base Claro ${fmt(row.base_claro)} | Base Desktop ${fmt(row.base_desktop)}`),
+              h("b", null, `Base BL: Claro ${fmt(row.base_claro_bl)} | Vivo ${fmt(row.base_vivo_bl)} | Desktop ${fmt(row.base_desktop)}`),
               h("span", {className:"muted"}, `BL: Claro ${pct(row.share_claro_bl)} | Vivo ${pct(row.share_vivo_bl)} | Desktop ${pct(row.share_desktop)}`),
-              h("span", {className:"muted"}, `Pós: Claro ${pct(row.share_claro_pos)} | Vivo ${pct(row.share_vivo_pos)} | Lojas Vivo ${fmt(row.lojas_vivo)}`),
+              h("span", {className:"muted"}, `Pós: Claro ${fmt(row.base_claro_pos)} (${pct(row.share_claro_pos)}) | Vivo ${fmt(row.base_vivo_pos)} (${pct(row.share_vivo_pos)}) | Lojas Vivo ${fmt(row.lojas_vivo)}`),
               null
             ),
             h("td", null, h(CoverageChip, {value:row.area}))
@@ -1217,8 +1228,8 @@ function WithAaPage({aaCities, onSelect}){
           h("td", null, h("b", null, city.conceitos), h("span", {className:"muted"}, city.produtividade_mix), h("span", {className:"muted"}, `Média ${fmt(city.m2_medio,1)} m²`)),
           h("td", null, h("b", null, city.grupos_mix), h("span", {className:"muted"}, `PDVs: ${city.pdvs}`)),
           h("td", null,
-            h("b", null, `Base Claro ${fmt(city.base_claro)} | BL Claro ${pct(city.share_claro_bl)}`),
-            h("span", {className:"muted"}, `Vivo ${fmt(city.lojas_vivo)} loja(s) | BL ${pct(city.share_vivo_bl)} | Pós ${pct(city.share_vivo_pos)}`)
+            h("b", null, `BL Claro ${fmt(city.base_claro_bl)} (${pct(city.share_claro_bl)}) | Vivo ${fmt(city.base_vivo_bl)} (${pct(city.share_vivo_bl)})`),
+            h("span", {className:"muted"}, `Pós Claro ${fmt(city.base_claro_pos)} (${pct(city.share_claro_pos)}) | Vivo ${fmt(city.base_vivo_pos)} (${pct(city.share_vivo_pos)})`)
           ),
           h("td", null,
             h("b", null, city.tem_desktop ? fmt(city.base_desktop) : "Sem atuação Desktop"),

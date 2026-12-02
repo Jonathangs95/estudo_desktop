@@ -13,8 +13,8 @@
     "desktop_missing_general": 0,
     "aa_missing_general": 0,
     "vivo_missing_general": 0,
-    "desktop_share_null": 1,
-    "desktop_base_zero": 1,
+    "desktop_share_null": 0,
+    "desktop_base_zero": 0,
     "senha_rows": 76527,
     "senha_store_matches": 173,
     "senha_store_unmatched": 10,
@@ -23,22 +23,8 @@
     "fluxo_store_unmatched": 32
   },
   "issues": {
-    "share_desktop_null_rows": [
-      {
-        "municipio": "PINDORAMA",
-        "ibge": 3538105,
-        "base_desktop": 88,
-        "status_cobertura": "Sem loja do Canal AA"
-      }
-    ],
-    "base_desktop_zero_rows": [
-      {
-        "municipio": "TRABIJU",
-        "ibge": 3554755,
-        "share_desktop": 0.185615,
-        "status_cobertura": "Sem loja do Canal AA"
-      }
-    ],
+    "share_desktop_null_rows": [],
+    "base_desktop_zero_rows": [],
     "xpto_stores": [
       {
         "pdv": "XPTO1524",
@@ -287,6 +273,7 @@
     "Shares BL e POS continuam pertencendo a cidade analisada, mesmo quando nao existe loja da operadora.",
     "Distancias usam Haversine entre centroides municipais e nao representam rota rodoviaria.",
     "Clusters usam cidades Desktop sem AA no quartil superior de distancia e conexoes de ate 35 km entre centroides.",
-    "Contexto regional do cluster lista cidades AA e Vivo a ate 75 km de qualquer cidade integrante."
+    "Contexto regional do cluster lista cidades AA e Vivo a ate 75 km de qualquer cidade integrante.",
+    "Bases e shares municipais atualizados pela V4 nov/2026. Share agregado = soma de bases / soma de mercados municipais estimados; classificações e cadastro de cobertura históricos não recalibrados."
   ]
 }
